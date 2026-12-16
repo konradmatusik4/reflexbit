@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReflexBit • Gra na refleks</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header><div class="brand"><img src="icon.svg" width="42" alt="">Reflex<span>Bit</span></div>
+<button id="help"><b>?</b> Jak grać</button></header>
+<main>
+<section class="console">
+<div class="stats">
+<div>Punkty<strong id="points">0000</strong></div>
+<div>Szanse<strong id="lives" aria-label="3 szanse"></strong></div>
+<div>Limit<strong id="time">1,60 s</strong></div>
+</div>
+<div class="field">
+<div class="track"><div id="bar"></div></div>
+<div class="device">
+<button data-key="1" aria-label="A, lewo"><span>←</span> A</button>
+<iframe title="Symulator BBC micro:bit" allow="autoplay 'none'"></iframe>
+<button data-key="2" aria-label="B, prawo">B <span>→</span></button>
+</div>
+<div id="feedback" aria-live="polite">Ładowanie symulatora…</div>
+</div>
+<form>
+<label for="nick">Pseudonim <small>3–20 znaków</small></label>
+<div class="row"><input id="nick" placeholder="Twój pseudonim" maxlength="20" required autocomplete="nickname" spellcheck="false">
+<button id="play" disabled>Rozpocznij</button></div>
+<div role="status" id="status"></div>
+<button type="button" id="retry" hidden>Ponów zapis</button>
+</form>
+</section>
+<aside id="ranking">
+<div class="heading"><svg viewBox="0 0 32 32" width="36" aria-hidden="true"><path fill="#ffca45" stroke="currentColor" stroke-width="2" d="M8 6H2v4q0 7 9 7m13-11h6v4q0 7-9 7M8 3h16v9a8 8 0 0 1-7 8v5h5v4H10v-4h5v-5a8 8 0 0 1-7-8z"/><path fill="currentColor" d="m16 6 1.5 3 3.5.5-2.5 2.5.5 3.5-3-1.6-3 1.6.5-3.5L11 9.5l3.5-.5z"/></svg>
+<h1>Ranking</h1><b>TOP 20</b></div>
+<p id="network">Łączenie…</p>
+<div class="columns"><span>#</span><span>Gracz</span><span>Pkt</span></div>
+<ol></ol>
+<div id="empty"><div class="pixel"></div><h2>Tu jest miejsce na rekord</h2>Ukończ grę, aby dodać pierwszy wynik.</div>
+</aside>
+</main>
+<footer><span>BBC micro:bit &nbsp; / &nbsp; Microsoft MakeCode</span><a href="#ranking">Ranking ↓</a></footer>
+<dialog><h2>Jak grać?</h2>
+<p>Wpisz publiczny pseudonim i rozpocznij grę. Obserwuj strzałki na płytce.</p>
+<p><kbd>←</kbd> W lewo wybierz A. <br><kbd>→</kbd> W prawo wybierz B.</p>
+<p>Klikaj przyciski na płytce lub używaj klawiatury. Każda poprawna odpowiedź daje punkt i skraca czas o 0,04 s, aż do 0,42 s. Pomyłka lub brak reakcji kosztuje serce. Tracisz trzecie i gra się kończy.</p>
+<p>W rankingu online zapisujesz tylko lepszy wynik. Zmiana pseudonimu będzie widoczna przy nowym rekordzie. Wyczyszczenie danych przeglądarki zmieni Twój identyfikator.</p>
+<button id="close">Rozumiem</button></dialog>
+</body></html>

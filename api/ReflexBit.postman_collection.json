@@ -1,0 +1,221 @@
+{
+  "info": {
+    "name": "ReflexBit | Firebase REST",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Uruchom całą kolekcję w Runnerze. Domyślnie używa lokalnych emulatorów. Test tworzy nowe anonimowe konto i wynik 0."
+  },
+  "variable": [
+    {
+      "key": "projectId",
+      "value": "demo-reflexbit",
+      "type": "string"
+    },
+    {
+      "key": "apiKey",
+      "value": "demo",
+      "type": "string"
+    },
+    {
+      "key": "auth",
+      "value": "http://127.0.0.1:9099/identitytoolkit.googleapis.com",
+      "type": "string"
+    },
+    {
+      "key": "firestore",
+      "value": "http://127.0.0.1:8080",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Logowanie anonimowe",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{auth}}/v1/accounts:signUp?key={{apiKey}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"returnSecureToken\": true\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200))",
+              "const account = pm.response.json()",
+              "pm.test('UID i token ID', () => {pm.expect(account.localId).to.be.ok; pm.expect(account.idToken).to.be.ok})",
+              "pm.variables.set('uid',account.localId)",
+              "pm.variables.set('token',account.idToken)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Zapis wyniku",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{firestore}}/v1/projects/{{projectId}}/databases/(default)/documents:commit",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"writes\": [\n    {\n      \"update\": {\n        \"name\": \"projects/{{projectId}}/databases/(default)/documents/scores/{{uid}}\",\n        \"fields\": {\n          \"nickname\": {\n            \"stringValue\": \"Postman_7\"\n          },\n          \"score\": {\n            \"integerValue\": \"0\"\n          }\n        }\n      },\n      \"updateTransforms\": [\n        {\n          \"fieldPath\": \"updatedAt\",\n          \"setToServerValue\": \"REQUEST_TIME\"\n        }\n      ]\n    }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200))",
+              "pm.test('Czas serwera', () => pm.expect(pm.response.json().commitTime).to.be.ok)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Własny wynik",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{firestore}}/v1/projects/{{projectId}}/databases/(default)/documents/scores/{{uid}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200))",
+              "pm.test('Wynik 0', () => pm.expect(pm.response.json().fields.score.integerValue).to.eql('0'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Publiczny TOP 20",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{firestore}}/v1/projects/{{projectId}}/databases/(default)/documents/scores?pageSize=20&orderBy=score%20desc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200))",
+              "const scores = pm.response.json().documents.map(d => Number(d.fields.score.integerValue))",
+              "pm.test('Od 1 do 20 rekordów malejąco', () => {pm.expect(scores.length).within(1,20); pm.expect(scores.every((n,i)=>i===0||scores[i-1]>=n)).to.eql(true)})"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Powtórny zapis",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{firestore}}/v1/projects/{{projectId}}/databases/(default)/documents:commit",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"writes\": [\n    {\n      \"update\": {\n        \"name\": \"projects/{{projectId}}/databases/(default)/documents/scores/{{uid}}\",\n        \"fields\": {\n          \"nickname\": {\n            \"stringValue\": \"Postman_7\"\n          },\n          \"score\": {\n            \"integerValue\": \"0\"\n          }\n        }\n      },\n      \"updateTransforms\": [\n        {\n          \"fieldPath\": \"updatedAt\",\n          \"setToServerValue\": \"REQUEST_TIME\"\n        }\n      ]\n    }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Zapis bez tokenu",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{firestore}}/v1/projects/{{projectId}}/databases/(default)/documents:commit",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"writes\": [\n    {\n      \"update\": {\n        \"name\": \"projects/{{projectId}}/databases/(default)/documents/scores/{{uid}}\",\n        \"fields\": {\n          \"nickname\": {\n            \"stringValue\": \"Postman_7\"\n          },\n          \"score\": {\n            \"integerValue\": \"0\"\n          }\n        }\n      },\n      \"updateTransforms\": [\n        {\n          \"fieldPath\": \"updatedAt\",\n          \"setToServerValue\": \"REQUEST_TIME\"\n        }\n      ]\n    }\n  ]\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Przekroczenie limitu",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{firestore}}/v1/projects/{{projectId}}/databases/(default)/documents/scores?pageSize=21"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403))"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
